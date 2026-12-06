@@ -1,7 +1,7 @@
 import pg from "pg";
 
 export const pool = new pg.Pool({
-  host: "localhost",
+  host: process.env.DB_HOST ?? "localhost",
   port: 5432,
   user: "postgres",
   password: process.env.DB_PASSWORD,
