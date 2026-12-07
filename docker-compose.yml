@@ -18,7 +18,15 @@ services:
       DB_HOST: db
     depends_on:
       - db
+  
 
+  web:
+    build: ./client
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+      
 volumes:
   db-data:
 
