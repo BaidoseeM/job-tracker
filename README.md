@@ -1,4 +1,4 @@
-# Job Application Tracker
+# Job Application Tracker ![CI](https://github.com/BaidoseeM/job-tracker/actions/workflows/ci.yml/badge.svg)
 
 A full-stack app for tracking job applications through every stage, from applied to offer.
 Built with TypeScript, Express, and PostgreSQL.
