@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import "./App.css";
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000";
 type Status = "Applied" | "Interview" | "Offer" | "Rejected";
 
 interface Application
@@ -49,7 +50,7 @@ function App()
   useEffect(() => {
     async function load()
     {
-      const result= await fetch("http://localhost:3000/applications");
+      const result= await fetch(`${API_URL}/applications`);
       const data= await result.json();
       setApplications(data);
     }
@@ -58,7 +59,7 @@ function App()
 
   async function addApplication()
   {
-    const result = await fetch("http://localhost:3000/applications" , {
+    const result = await fetch(`${API_URL}/applications` , {
       method:"POST",
       headers:{ "Content-Type": "application/json"},
       body : JSON.stringify({
@@ -68,10 +69,11 @@ function App()
       }),
     });
    
-    if (!result.ok) {
-  alert("Please fill in company and role");
+   if (!result.ok) {
+  const err = await result.json();
+  alert(err.error);
   return;
-    }
+}
 
     const data=await result.json();
     setApplications([...applications,data]);
@@ -81,7 +83,7 @@ function App()
 
   async function deleteApplication(id : number)
   {
-    const result =await fetch ("http://localhost:3000/applications/"+id ,{
+    const result =await fetch (`${API_URL}/applications/`+id ,{
       method : "DELETE",
     });
     if(!result.ok)
@@ -95,7 +97,7 @@ function App()
 
   async function updateStatus(id:number,newStatus:Status)
   {
-    const result= await fetch("http://localhost:3000/applications/"+id ,{
+    const result= await fetch(`${API_URL}/applications/`+id ,{
       method:"PATCH",
       headers: { "Content-Type": "application/json" },
       body:JSON.stringify({
