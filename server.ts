@@ -6,7 +6,7 @@ const VALID_STATUSES = ["Applied", "Interview", "Offer", "Rejected"];
 
 
 const app = express();
- app.use(cors({ origin: "http://localhost:5173" }));
+ app.use(cors({ origin: process.env.CLIENT_URL ?? "http://localhost:5173" }));
 app.use(express.json());
 
 app.get("/", (req, res) => {
@@ -112,6 +112,7 @@ app.use((err: any, req: any, res: any, next: any) => {
 });
 
 
-app.listen(3000, () => {
-  console.log("Server running on http://localhost:3000");
+const PORT = Number(process.env.PORT ?? 3000);
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });
