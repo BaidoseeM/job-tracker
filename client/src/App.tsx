@@ -41,16 +41,52 @@ return(
 );
 }
 
+function LoginForm({ onLogin }: { onLogin: (token: string) => void }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  async function login() {
+    const result = await fetch(`${API_URL}/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: password }),
+    });
+    if (!result.ok) {
+      const err = await result.json();
+      alert(err.error);
+      return;
+    }
+    const data = await result.json();
+    localStorage.setItem("token", data.token);
+    onLogin(data.token);
+  }
+
+  return (
+    <div className="form">
+      <input value={email} placeholder="Email" onChange={(e) => setEmail(e.target.value)} />
+      <input type="password" value={password} placeholder="Password" onChange={(e) => setPassword(e.target.value)} />
+      <button onClick={login}>Log in</button>
+    </div>
+  );
+}
+
 function App()
 {
   const name : string = "Mahmoud";
+
+  const [token, setToken]=useState(localStorage.getItem("token"));
 
   const [applications,setApplications]=useState<Application[]>([]); //empty applications at first 
  // useEffect is only when the page loads (fetch data using GET)
   useEffect(() => {
     async function load()
     {
-      const result= await fetch(`${API_URL}/applications`);
+      const result= await fetch(`${API_URL}/applications`,
+        {
+        headers: { Authorization: `Bearer ${token}` }
+        }
+      );
+      if (!result.ok) return;
       const data= await result.json();
       setApplications(data);
     }
@@ -61,7 +97,9 @@ function App()
   {
     const result = await fetch(`${API_URL}/applications` , {
       method:"POST",
-      headers:{ "Content-Type": "application/json"},
+      headers:{ "Content-Type": "application/json" ,
+      Authorization: `Bearer ${token}`,
+      },
       body : JSON.stringify({
         userId:1,
         company:company,
@@ -85,6 +123,10 @@ function App()
   {
     const result =await fetch (`${API_URL}/applications/`+id ,{
       method : "DELETE",
+      headers: {
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${token}`,
+},
     });
     if(!result.ok)
     {
@@ -99,7 +141,9 @@ function App()
   {
     const result= await fetch(`${API_URL}/applications/`+id ,{
       method:"PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+       },
       body:JSON.stringify({
         status:newStatus,
       }),
@@ -120,6 +164,9 @@ function App()
 const [company,setCompany]= useState("");
 const [role,setRole]= useState("");
 
+if (!token) {
+  return <LoginForm onLogin={setToken} />;
+}
   return (
     
       <div className="container">
