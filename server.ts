@@ -1,5 +1,6 @@
 import express from "express";
 import { pool } from "./db.ts";
+import bcrypt from "bcryptjs";
  import cors from "cors";
 
 const VALID_STATUSES = ["Applied", "Interview", "Offer", "Rejected"];
@@ -17,6 +18,32 @@ app.get("/applications", async (req, res) => {
   const result = await pool.query("SELECT * FROM applications ORDER BY id");
   res.json(result.rows);
 });
+
+app.post("/register", async (req,res)=>{
+  const {name,email,password}=req.body;
+  if(!name || !email || !password)
+  {
+    res.status(400).json({error : "There appears to be some missing information"});
+    return ;
+  }
+  try{
+    const hash = await bcrypt.hash(password, 10);
+    const result=await pool.query("INSERT INTO users (name, email ,password_hash) VALUES ($1,$2,$3) RETURNING id,name,email",
+    [name,email,hash]
+  );
+  res.status(201).json(result.rows[0]);
+  }
+  catch(err:any)
+  {
+    if(err.code==="23505")
+    {
+      res.status(409).json({error:"Email already registered"});
+      return;
+    }
+    console.error(err);
+    res.status(500).json({error:"Something went wrong "});
+  }
+})
 
 
 app.post("/applications", async (req, res) => {
