@@ -2,6 +2,7 @@ import express from "express";
 import { pool } from "./db.ts";
 import bcrypt from "bcryptjs";
  import cors from "cors";
+ import jwt from "jsonwebtoken";
 
 const VALID_STATUSES = ["Applied", "Interview", "Offer", "Rejected"];
 
@@ -18,32 +19,6 @@ app.get("/applications", async (req, res) => {
   const result = await pool.query("SELECT * FROM applications ORDER BY id");
   res.json(result.rows);
 });
-
-app.post("/register", async (req,res)=>{
-  const {name,email,password}=req.body;
-  if(!name || !email || !password)
-  {
-    res.status(400).json({error : "There appears to be some missing information"});
-    return ;
-  }
-  try{
-    const hash = await bcrypt.hash(password, 10);
-    const result=await pool.query("INSERT INTO users (name, email ,password_hash) VALUES ($1,$2,$3) RETURNING id,name,email",
-    [name,email,hash]
-  );
-  res.status(201).json(result.rows[0]);
-  }
-  catch(err:any)
-  {
-    if(err.code==="23505")
-    {
-      res.status(409).json({error:"Email already registered"});
-      return;
-    }
-    console.error(err);
-    res.status(500).json({error:"Something went wrong "});
-  }
-})
 
 
 app.post("/applications", async (req, res) => {
@@ -137,6 +112,62 @@ app.use((err: any, req: any, res: any, next: any) => {
   console.error(err);
   res.status(500).json({ error: "Something went wrong" });
 });
+
+
+app.post("/register", async (req,res)=>{
+  const {name,email,password}=req.body;
+  if(!name || !email || !password)
+  {
+    res.status(400).json({error : "There appears to be some missing information"});
+    return ;
+  }
+  try{
+    const hash = await bcrypt.hash(password, 10);
+    const result=await pool.query("INSERT INTO users (name, email ,password_hash) VALUES ($1,$2,$3) RETURNING id,name,email",
+    [name,email,hash]
+  );
+  res.status(201).json(result.rows[0]);
+  }
+  catch(err:any)
+  {
+    if(err.code==="23505")
+    {
+      res.status(409).json({error:"Email already registered"});
+      return;
+    }
+    console.error(err);
+    res.status(500).json({error:"Something went wrong "});
+  }
+})
+
+app.post("/login", async (req,res)=>{
+  const {email,password}=req.body;
+  if(!email || !password)
+  {
+    res.status(400).json({error : "There appears to be some missing information"});
+    return ;
+  }
+    const result=await pool.query("SELECT * FROM users WHERE email = $1",
+    [email]
+  );
+  if(result.rowCount==0)
+  {
+    res.status(401).json({error : "Invalid email or password"});
+    return;
+  }
+  const user = result.rows[0];
+  const ok = await bcrypt.compare(password, user.password_hash);
+  if(!ok)
+  {
+    res.status(401).json({error : "Invalid email or password"});
+    return;
+  }
+  const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, { expiresIn: "1d" });
+res.json({ token, user: { id: user.id, name: user.name, email: user.email } });  
+  
+})
+
+
 
 
 const PORT = Number(process.env.PORT ?? 3000);
