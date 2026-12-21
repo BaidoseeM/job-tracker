@@ -73,3 +73,29 @@ button:hover {
 .Interview { background: #fff4e0; color: #b25e00; }
 .Offer     { background: #e6f6ec; color: #1e7b3c; }
 .Rejected  { background: #fdecea; color: #b42318; }
+
+.auth {
+  max-width: 360px;
+  margin: 80px auto;
+  text-align: center;
+}
+
+.auth .form {
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: #4f46e5;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+  margin-top: 12px;
+}
