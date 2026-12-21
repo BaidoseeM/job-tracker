@@ -58,6 +58,7 @@ function LoginForm({ onLogin }: { onLogin: (token: string) => void }) {
     }
     const data = await result.json();
     localStorage.setItem("token", data.token);
+    localStorage.setItem("name",data.user.name);
     onLogin(data.token);
   }
 
@@ -70,9 +71,39 @@ function LoginForm({ onLogin }: { onLogin: (token: string) => void }) {
   );
 }
 
+function RegisterForm({ onDone }:{ onDone: () => void }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  async function register() {
+    const result = await fetch(`${API_URL}/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name : name , email: email, password: password }),
+    });
+    if (!result.ok) {
+      const err = await result.json();
+      alert(err.error);
+      return;
+    }
+    alert("Account created! Please log in");
+    onDone();
+  }
+
+  return (
+    <div className="form">
+      <input value={name} placeholder="Name" onChange={(e) => setName(e.target.value)} />
+      <input value={email} placeholder="Email" onChange={(e) => setEmail(e.target.value)} />
+      <input type="password" value={password} placeholder="Password" onChange={(e) => setPassword(e.target.value)} />
+      <button onClick={register}>Sign up</button>
+    </div>
+  );
+}
+
 function App()
 {
-  const name : string = "Mahmoud";
+  const name= localStorage.getItem("name");
 
   const [token, setToken]=useState(localStorage.getItem("token"));
 
@@ -91,7 +122,17 @@ function App()
       setApplications(data);
     }
     load();
-  },[])
+  },[token])
+  
+  const [showRegister, setShowRegister] = useState(false);
+
+  function logout()
+  {
+    localStorage.removeItem("token");
+    setToken(null);
+    setApplications([]);
+    localStorage.removeItem("name");
+  }
 
   async function addApplication()
   {
@@ -101,7 +142,6 @@ function App()
       Authorization: `Bearer ${token}`,
       },
       body : JSON.stringify({
-        userId:1,
         company:company,
         role:role,
       }),
@@ -165,14 +205,25 @@ const [company,setCompany]= useState("");
 const [role,setRole]= useState("");
 
 if (!token) {
-  return <LoginForm onLogin={setToken} />;
+  return (
+    <div className="container auth">
+      <h1>Job Tracker</h1>
+      {showRegister
+        ? <RegisterForm onDone={() => setShowRegister(false)} />
+        : <LoginForm onLogin={setToken} />}
+      <button className="link-btn" onClick={() => setShowRegister(!showRegister)}>
+        {showRegister ? "Have an account? Log in" : "No account? Sign up"}
+      </button>
+    </div>
+  );
 }
   return (
     
       <div className="container">
-        <h1>
-          My Applications
-        </h1>
+       <div className="header">
+        <h1>My Applications</h1>
+     <button className="link-btn" onClick={logout}>Log out</button>
+      </div>
         <p>
           Hi {name} you have {applications.length} Applications!
         </p>
