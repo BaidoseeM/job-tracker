@@ -4,6 +4,8 @@
 **Live demo:** https://job-tracker-w47d.onrender.com
 > First load may take ~1 minute (free hosting wakes up from sleep).
 
+**Demo login:** `demo@jobtracker.com` / `demo1234`
+
 A full-stack app for tracking job applications through every stage, from applied to offer.
 Built with TypeScript, Express, and PostgreSQL.
 
